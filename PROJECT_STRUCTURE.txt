@@ -1,0 +1,23 @@
+PlaceTrack/
+  app.py
+  config.py
+  database.py
+  requirements.txt
+  .env.example
+  README.md
+  database/
+    schema.sql
+    sample_data.sql
+    seed_admin.py
+  templates/
+    base.html
+    login.html
+    dashboard.html
+    resource.html
+    applications.html
+    analytics.html
+    reports.html
+    404.html
+  static/
+    css/style.css
+    js/app.js

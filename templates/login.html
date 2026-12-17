@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}Sign in{% endblock %}
+{% block auth_content %}
+<div class="login-page"><div class="login-art"><div class="login-brand"><span class="brand-mark">P</span> PlaceTrack</div><div class="art-copy"><span class="eyebrow">CAMPUS PLACEMENTS & RECRUITMENT ANALYTICS</span><h1>Make every<br><em>opportunity</em><br>count.</h1><p>One connected workspace for students, companies, recruiters and placement teams.</p></div><div class="art-foot">CONNECTING TALENT WITH OPPORTUNITY</div></div>
+<div class="login-panel"><div class="login-card"><span class="eyebrow">WELCOME BACK</span><h2>Sign in to PlaceTrack</h2><p class="muted">Enter your administrator credentials to continue.</p>
+{% with messages = get_flashed_messages(with_categories=true) %}{% for category,message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}{% endwith %}
+<form method="post"><label>Username</label><input name="username" required autocomplete="username" placeholder="Enter username"><label>Password</label><input name="password" type="password" required autocomplete="current-password" placeholder="Enter password"><button class="btn primary full" type="submit">Sign in <span>→</span></button></form><div class="login-note">Demo account is documented in README.md after database setup.</div></div></div></div>
+{% endblock %}

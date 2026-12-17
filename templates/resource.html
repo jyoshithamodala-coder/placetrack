@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}{{ cfg.title }}{% endblock %}{% block heading %}{{ cfg.title }}{% endblock %}
+{% block content %}
+<div class="welcome-row"><div><h1>{{ cfg.title }}</h1><p>Manage and maintain your {{ cfg.title|lower }} records.</p></div><button class="btn primary" onclick="document.getElementById('addForm').classList.toggle('hidden')">＋ Add {{ cfg.title[:-1] if cfg.title.endswith('s') else cfg.title }}</button></div>
+<div class="panel form-panel hidden" id="addForm"><div class="panel-head"><div><h3>Add new record</h3><p>Complete the details and save.</p></div><button class="icon-btn" onclick="document.getElementById('addForm').classList.add('hidden')">✕</button></div>
+<form method="post" action="{{ url_for('resource_add',resource=resource) }}" class="form-grid">
+{% for field,label,kind in cfg.fields %}<div class="field"><label>{{ label }}</label>
+{% if kind=='select_company' %}<select name="{{ field }}" required><option value="">Choose company</option>{% for c in companies %}<option value="{{ c.company_id }}">{{ c.company_name }}</option>{% endfor %}</select>
+{% elif kind=='select_recruiter' %}<select name="{{ field }}"><option value="">Choose recruiter (optional)</option>{% for r in recruiters %}<option value="{{ r.recruiter_id }}">{{ r.name }}</option>{% endfor %}</select>
+{% else %}<input name="{{ field }}" type="{{ kind }}" {% if kind=='number' %}step="any"{% endif %} {% if field in ['usn','full_name','email','branch','cgpa','backlogs','graduation_year','company_name','name','role_title','package_lpa','drive_date','status'] %}required{% endif %}>{% endif %}
+</div>{% endfor %}<div class="field form-submit"><button class="btn primary" type="submit">Save record →</button></div></form></div>
+<div class="panel"><div class="panel-head"><div><h3>All {{ cfg.title|lower }}</h3><p>{{ rows|length }} record(s) found</p></div><input class="search-input" placeholder="Search records..." oninput="filterTable(this,'dataTable')"></div>
+<div class="table-wrap"><table id="dataTable"><thead><tr>{% for key,label in cfg.columns %}<th>{{ label }}</th>{% endfor %}</tr></thead><tbody>{% for row in rows %}<tr>{% for key,label in cfg.columns %}<td>{% if key=='cgpa' %}{{ "%.2f"|format(row[key]) }}{% elif key=='package_lpa' %}{{ row[key]|money }}{% elif key=='status' %}<span class="pill blue">{{ row[key] }}</span>{% else %}{{ row[key] if row[key] is not none else '—' }}{% endif %}</td>{% endfor %}</tr>{% else %}<tr><td colspan="{{ cfg.columns|length }}" class="empty">No records yet. Use the Add button to create your first record.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

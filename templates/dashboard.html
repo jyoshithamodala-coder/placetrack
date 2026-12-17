@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% block title %}Overview{% endblock %}{% block heading %}Placement overview{% endblock %}
+{% block content %}
+<div class="welcome-row"><div><h1>Good to see you, {{ session.get('username') }}.</h1><p>Here's what's happening across campus recruitment.</p></div><a class="btn primary" href="{{ url_for('resource_list',resource='drives') }}">＋ Manage drives</a></div>
+<div class="stat-grid">
+  <div class="stat-card"><div class="stat-top"><span>Total students</span><i>♙</i></div><strong>{{ stats.students }}</strong><small>Registered student profiles</small></div>
+  <div class="stat-card"><div class="stat-top"><span>Recruiters</span><i>♧</i></div><strong>{{ stats.recruiters }}</strong><small>Recruitment contacts</small></div>
+  <div class="stat-card"><div class="stat-top"><span>Active drives</span><i>▣</i></div><strong>{{ stats.active_drives }}</strong><small>Currently open drives</small></div>
+  <div class="stat-card"><div class="stat-top"><span>Accepted offers</span><i>↗</i></div><strong>{{ stats.placed }}</strong><small>Confirmed placements</small></div>
+</div>
+<div class="grid-two">
+  <div class="panel"><div class="panel-head"><div><h3>Applications by status</h3><p>Recruitment funnel snapshot</p></div><span class="panel-icon">◫</span></div><div class="chart-wrap"><canvas id="funnelChart"></canvas></div></div>
+  <div class="panel"><div class="panel-head"><div><h3>Branch placement overview</h3><p>Student count and accepted offers</p></div></div><div class="chart-wrap"><canvas id="branchChart"></canvas></div></div>
+</div>
+<div class="panel"><div class="panel-head"><div><h3>Recruiter performance</h3><p>Candidate activity by recruiter</p></div><a href="{{ url_for('analytics') }}" class="text-link">View analytics →</a></div>
+<div class="table-wrap"><table><thead><tr><th>Recruiter</th><th>Company</th><th>Applications</th><th>Selected</th></tr></thead><tbody>{% for r in recruiter_perf %}<tr><td class="strong">{{ r.recruiter_name }}</td><td>{{ r.company_name }}</td><td>{{ r.applications }}</td><td><span class="pill green">{{ r.selected_count }}</span></td></tr>{% else %}<tr><td colspan="4" class="empty">No recruiter activity yet. Add recruiters and drives to populate analytics.</td></tr>{% endfor %}</tbody></table></div></div>
+<div class="bottom-note"><span>✦</span><div><b>Analytics tip</b><p>Recruitment conversion is calculated from application and selection records. Add real records to replace the included demonstration data.</p></div></div>
+{% endblock %}
+{% block scripts %}<script>
+const funnelLabels={{ funnel|map(attribute='status')|list|tojson }};
+const funnelValues={{ funnel|map(attribute='total')|list|tojson }};
+const branchLabels={{ branch_data|map(attribute='branch')|list|tojson }};
+const branchStudents={{ branch_data|map(attribute='total_students')|list|tojson }};
+const branchPlaced={{ branch_data|map(attribute='placed_students')|list|tojson }};
+if(document.getElementById('funnelChart')) new Chart(document.getElementById('funnelChart'),{type:'doughnut',data:{labels:funnelLabels,datasets:[{data:funnelValues,backgroundColor:['#7197f5','#8c7cf6','#40b8ad','#45c68b','#e27c8c'],borderWidth:0,hoverOffset:5}]},options:{maintainAspectRatio:false,cutout:'70%',plugins:{legend:{position:'bottom',labels:{color:'#9aa8bd',usePointStyle:true,padding:16}}}}});
+if(document.getElementById('branchChart')) new Chart(document.getElementById('branchChart'),{type:'bar',data:{labels:branchLabels,datasets:[{label:'Students',data:branchStudents,backgroundColor:'#344b6c',borderRadius:5},{label:'Placed',data:branchPlaced,backgroundColor:'#48bd99',borderRadius:5}]},options:{maintainAspectRatio:false,scales:{x:{ticks:{color:'#9aa8bd'},grid:{display:false}},y:{ticks:{color:'#9aa8bd'},grid:{color:'#26364b'}}},plugins:{legend:{labels:{color:'#9aa8bd',usePointStyle:true}}}}});
+</script>{% endblock %}

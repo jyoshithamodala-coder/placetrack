@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}PlaceTrack{% endblock %} | PlaceTrack</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+{% if session.get('user_id') %}
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('dashboard') }}"><span class="brand-mark">P</span><span>Place<span class="brand-accent">Track</span><small>CAMPUS RECRUITMENT</small></span></a>
+    <div class="nav-label">WORKSPACE</div>
+    <nav>
+      <a class="{{ 'active' if request.endpoint=='dashboard' else '' }}" href="{{ url_for('dashboard') }}">▦ <span>Overview</span></a>
+      <a class="{{ 'active' if request.path=='/students' else '' }}" href="{{ url_for('resource_list',resource='students') }}">♙ <span>Students</span></a>
+      <a class="{{ 'active' if request.path=='/companies' else '' }}" href="{{ url_for('resource_list',resource='companies') }}">▤ <span>Companies</span></a>
+      <a class="{{ 'active' if request.path=='/recruiters' else '' }}" href="{{ url_for('resource_list',resource='recruiters') }}">♧ <span>Recruiters</span></a>
+      <a class="{{ 'active' if request.path=='/drives' else '' }}" href="{{ url_for('resource_list',resource='drives') }}">▣ <span>Placement drives</span></a>
+      <a class="{{ 'active' if request.path.startswith('/applications') else '' }}" href="{{ url_for('applications') }}">☷ <span>Applications</span></a>
+    </nav>
+    <div class="nav-label nav-spaced">INSIGHTS</div>
+    <nav>
+      <a class="{{ 'active' if request.endpoint=='analytics' else '' }}" href="{{ url_for('analytics') }}">◫ <span>Analytics</span></a>
+      <a class="{{ 'active' if request.endpoint=='reports' else '' }}" href="{{ url_for('reports') }}">▧ <span>Reports</span></a>
+    </nav>
+    <div class="sidebar-bottom"><div class="avatar">{{ session.get('username','A')[:1]|upper }}</div><div class="user-meta"><b>{{ session.get('username') }}</b><small>{{ session.get('role') }}</small></div><a class="logout" href="{{ url_for('logout') }}">↗</a></div>
+  </aside>
+  <main class="main-area">
+    <header class="topbar"><div><span class="eyebrow">PLACEMENT MANAGEMENT PLATFORM</span><div class="top-title">{% block heading %}Overview{% endblock %}</div></div><div class="top-actions"><span class="live-dot"></span><span>Academic year 2026–27</span><div class="top-avatar">{{ session.get('username','A')[:1]|upper }}</div></div></header>
+    <section class="content">
+      {% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}{% for category,message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}{% endif %}{% endwith %}
+      {% block content %}{% endblock %}
+      <footer>PlaceTrack <span>·</span> Campus Placements & Recruitment Analytics</footer>
+    </section>
+  </main>
+</div>
+{% else %}
+{% block auth_content %}{% endblock %}
+{% endif %}
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body></html>
